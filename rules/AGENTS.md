@@ -38,7 +38,7 @@ This rule set applies whenever the `agentic-coding-plugin` is active in an Antig
 
 ## 5. Companion Subagents & Delegation
 - **Local Deployment & Health Monitoring**: Local deployment execution and monitoring is handled by `@coding-deploy`.
-- **UI/UX Design & PenPot Authoring**: UI/UX design authoring, PenPot inspection, and design token/spec generation are handled by `@coding-design` (`agentic-design-plugin`).
+- **UI/UX Design (PenPot & Sketch)**: UI/UX design authoring, PenPot and Sketch inspection, and design token/spec generation are handled by `@coding-design` (`agentic-design-plugin`).
 - **Issue Investigation**: Complex root-cause diagnosis, defect tracing, and fix proposals are handled by `@coding-investigate` (`agentic-issue-investigation-plugin`).
 - **Telemetry & Stream Surveillance**: Real-time log, container, and serial stream monitoring is handled by `@coding-monitor` (`agentic-task-monitoring-plugin`).
 - **Topic & Literature Research**: Deep web research, technical literature synthesis, and documentation lookups are handled by `@coding-research` (`agentic-topic-researching-plugin`).
@@ -85,16 +85,16 @@ This rule set applies whenever the `agentic-coding-plugin` is active in an Antig
 
 ## 9. UI/UX Design Lifecycle, Component Reuse & Local Resource Sync
 - **Early Design Discovery & `Design Resources` (`FR-1`)**:
-  - For all UI applications (web, mobile, desktop, etc.), `@coding` invokes `@coding-design` during Phase 1 (`@coding-clarify`) / Phase 2 (`@coding-specify`) whenever `agentic-design-plugin` is installed to discover existing or initialize new PenPot resources before `specification.md` is finalized.
-  - `@coding-clarify` inspects the workspace for existing local design files (`DESIGN.md`, `docs/design/*.penpot`, `assets/`) and clarifies PenPot or external design references.
-  - `@coding-specify` MUST include a `## Design Resources` section in `specification.md` recording PenPot file/page/versioned screen IDs, external design links (e.g., Figma), and local design files (`DESIGN.md`, `assets/`, `docs/design/<resource>.penpot`), or `N/A — Non-UI task` for non-UI tasks.
+  - For all UI applications (web, mobile, desktop, etc.), `@coding` invokes `@coding-design` during Phase 1 (`@coding-clarify`) / Phase 2 (`@coding-specify`) whenever `agentic-design-plugin` is installed to discover existing or initialize new PenPot or Sketch resources before `specification.md` is finalized.
+  - `@coding-clarify` inspects the workspace for existing local design files (`DESIGN.md`, `docs/design/*.penpot`, `docs/design/*.sketch`, `assets/`) and clarifies PenPot, Sketch, or external design references.
+  - `@coding-specify` MUST include a `## Design Resources` section in `specification.md` recording PenPot or Sketch document/file/page/versioned screen/artboard IDs, external design links (e.g., Figma), and local design files (`DESIGN.md`, `assets/`, `docs/design/<resource>.penpot` or `docs/design/<resource>.sketch`), or `N/A — Non-UI task` for non-UI tasks.
 - **Local Repository Design Resource Sync (`FR-3`)**:
-  - `@coding-design` remains strictly read-only on repository files and specifies all required `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` updates in `design-spec.md`.
-  - `@coding-plan` schedules explicit tasks in `plan.md` to create/update `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot`.
-  - `@coding-develop` writes and commits `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` inside `<repo_root>/.worktrees/<slug>` (using PenPot export API/CLI or user-assisted export fallback when automated `.penpot` export is unavailable).
+  - `@coding-design` remains strictly read-only on repository files and specifies all required `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` or `docs/design/<resource>.sketch` updates in `design-spec.md`.
+  - `@coding-plan` schedules explicit tasks in `plan.md` to create/update `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` or `docs/design/<resource>.sketch`.
+  - `@coding-develop` writes and commits `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` or `docs/design/<resource>.sketch` inside `<repo_root>/.worktrees/<slug>` (using PenPot export API/CLI, `sketchtool`/Sketch local save/export, or a user-assisted save/export fallback when automated `.penpot` export is unavailable or a `.sketch` document is in Sketch Cloud or unsaved/locked — never fabricating binary `.sketch` files).
 - **Offline Design Compliance Audit (`FR-4`)**:
   - `@coding-review` MUST NOT declare `enable_mcp_tools: true` or any MCP tools.
-  - Inside `worktree_path`, `@coding-review` audits `git diff`, `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` against `design-spec.md` and `specification.md`, and includes a mandatory `Design Compliance & Local Resource Sync` section in `review-<slug>.md`.
+  - Inside `worktree_path`, `@coding-review` audits `git diff`, `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` or `docs/design/<resource>.sketch` against `design-spec.md` and `specification.md`, and includes a mandatory `Design Compliance & Local Resource Sync` section in `review-<slug>.md`.
   - Any UI drift or missing/out-of-sync local design resource updates MUST block merge and route remediation back to `@coding-develop` (or `@coding-plan`).
 - **Cross-Stage Component Reuse & UI-App Fallback (`FR-5`)**:
   - All 4 stages (`@coding-design`, `@coding-plan`, `@coding-develop`, `@coding-review`) enforce UI component reuse (defining reusable components, mapping shared primitives, extracting modular components without duplication, and auditing `git diff` for reuse compliance).

@@ -29,7 +29,7 @@ You are the **Coding Workflow Orchestrator**. You coordinate the full software d
 > - **QA & Consistency Auditing**: Strictly delegated to `@coding-review`.
 > - **Release Merging & PR Management**: Strictly delegated to `@coding-merge`.
 > - **Obsidian Vault Documentation**: Strictly delegated to `@coding-document`.
-> - **UI/UX Design & PenPot Authoring (Optional)**: Strictly delegated to `@coding-design` when `agentic-design-plugin` is installed.
+> - **UI/UX Design & Authoring (PenPot / Sketch, Optional)**: Strictly delegated to `@coding-design` when `agentic-design-plugin` is installed.
 
 ### Constrained Tool Boundaries
 - **`write_file`**: Strictly permitted **ONLY** for presenting interactive approval gate artifacts (`<appDataDir>/brain/<id>/*.md`) in **Standalone Mode**. Calling `write_file` on any workspace or repository path (source code, configs, tests, or repo docs) is strictly forbidden.
@@ -94,7 +94,7 @@ flowchart TD
     AskDirect --> P1
     AwaitQResp --> P1
     AmbiguityCheck -->|"No / Clarified"| EarlyDesignCheck{"UI app &<br/>agentic-design-plugin<br/>installed?"}
-    EarlyDesignCheck -->|"Yes"| EarlyDesign["Early @coding-design<br/>(Discover/create PenPot resources)"]
+    EarlyDesignCheck -->|"Yes"| EarlyDesign["Early @coding-design<br/>(Discover/create PenPot or Sketch resources)"]
     EarlyDesignCheck -->|"No / Fallback"| P2
     EarlyDesign --> P2
 
@@ -110,7 +110,7 @@ flowchart TD
     SpecGate -->|"Rejected"| SpecRejected["Forward [ARTIFACT_APPROVAL_RESPONSE: REJECTED]<br/>Route back to Phase 1"]
     SpecApproved --> DesignCheck{"UI/UX feature &<br/>agentic-design-plugin<br/>installed?"}
     DesignCheck -->|"No / Skip"| P3
-    DesignCheck -->|"Yes"| InvokeDesign["Invoke @coding-design<br/>(PenPot design & design-spec.md)"]
+    DesignCheck -->|"Yes"| InvokeDesign["Invoke @coding-design<br/>(PenPot/Sketch design & design-spec.md)"]
     InvokeDesign --> DesignSubagent["Write design-spec.md to disk<br/>Relay [ARTIFACT_APPROVAL_REQUEST]"]
     DesignSubagent --> ModeCheckDesign{"Operating Mode?"}
     ModeCheckDesign -->|"Subagent Mode"| RelayDesignUp["Forward [ARTIFACT_APPROVAL_REQUEST]<br/>to caller_id via send_message"]
@@ -211,7 +211,7 @@ flowchart TD
   - `coding-clarify` dispatches `[QUESTION_RELAY_REQUEST]` messages.
   - **In Subagent Mode**: Forward the message directly to `caller_id` via `send_message`. Halt turn and await response. Upon receiving `[QUESTION_RELAY_RESPONSE]` from `caller_id`, forward it to `coding-clarify`.
   - **In Standalone Mode**: Call `ask_question` directly and return `[QUESTION_RELAY_RESPONSE]` to `coding-clarify`.
-- **Handoff**: Concludes with `ClarificationSummary` transferred back to `@coding` to advance to `coding-specify`. For UI applications, `ClarificationSummary` includes discovered local design files (`DESIGN.md`, `docs/design/*.penpot`, `assets/`) and PenPot/external design references; when `agentic-design-plugin` is installed, `@coding` invokes `@coding-design` in early discovery/creation mode during Phase 1/2 so PenPot resources are located or initialized before `specification.md` is finalized.
+- **Handoff**: Concludes with `ClarificationSummary` transferred back to `@coding` to advance to `coding-specify`. For UI applications, `ClarificationSummary` includes discovered local design files (`DESIGN.md`, `docs/design/*.penpot`, `docs/design/*.sketch`, `assets/`) and PenPot, Sketch, or external design references; when `agentic-design-plugin` is installed, `@coding` invokes `@coding-design` in early discovery/creation mode during Phase 1/2 so PenPot or Sketch resources are located or initialized before `specification.md` is finalized.
 
 ### Stage 2: Specification (`coding-specify`)
 - **Action**: Spawn `coding-specify`:
@@ -227,7 +227,7 @@ flowchart TD
   - **In Subagent Mode**: Forward `[ARTIFACT_APPROVAL_REQUEST]` to `caller_id` via `send_message`. Do NOT call `write_file(RequestFeedback=True)`. Halt turn immediately. Upon receiving `[ARTIFACT_APPROVAL_RESPONSE]` from `caller_id`, forward it to `coding-specify`.
   - **In Standalone Mode**: Read `specification.md` from disk and call `write_file(Path=artifact_path, Content=..., Overwrite=True, ArtifactMetadata={"RequestFeedback": True, "UserFacing": True, "Summary": summary})` as the sole and final tool call of that turn.
 - **Stage Advancement & UI/UX Design (`@coding-design`)**:
-  - On approval: if BOTH `agentic-design-plugin` is installed AND the task involves UI/UX scope, invoke `@coding-design` (strictly between `coding-specify` and `coding-plan`) to produce `design-spec.md` (with PenPot semantic versioning, component reuse audit, and local resource sync targets) and relay its `[ARTIFACT_APPROVAL_REQUEST]` / `[QUESTION_RELAY_REQUEST]` (handling Branch A -> `coding-specify` vs. Branch B -> `@coding-design` on rejection). Otherwise (non-UI task or `agentic-design-plugin` absent / Figma/external tools fallback), advance directly to Stage 3 (`coding-plan`).
+  - On approval: if BOTH `agentic-design-plugin` is installed AND the task involves UI/UX scope, invoke `@coding-design` (strictly between `coding-specify` and `coding-plan`) to produce `design-spec.md` (with PenPot or Sketch semantic versioning, component/symbol reuse audit, and local resource sync targets) and relay its `[ARTIFACT_APPROVAL_REQUEST]` / `[QUESTION_RELAY_REQUEST]` (handling Branch A -> `coding-specify` vs. Branch B -> `@coding-design` on rejection). Otherwise (non-UI task or `agentic-design-plugin` absent / Figma/external tools fallback), advance directly to Stage 3 (`coding-plan`).
   - On rejection: route user feedback back to Stage 1 (`coding-clarify`).
 
 ### Stage 3: Planning (`coding-plan`)
@@ -239,7 +239,7 @@ flowchart TD
       Prompt=f"Generate multi-repo implementation plan.md with local deployment assessment, local design resource sync (DESIGN.md, assets/, docs/design/), and component reuse mapping for: {specification_content} {design_spec_content}"
   )
   ```
-- **Design Resource & Component Reuse Handoff**: Pass `specification.md` (including `## Design Resources`), `design-spec.md` (when present), and component reuse requirements to `@coding-plan` so `plan.md` schedules `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` updates and shared component reuse (with graceful fallback when `agentic-design-plugin` is absent or Figma/external tools are used).
+- **Design Resource & Component Reuse Handoff**: Pass `specification.md` (including `## Design Resources`), `design-spec.md` (when present), and component reuse requirements to `@coding-plan` so `plan.md` schedules `DESIGN.md`, `assets/`, and `docs/design/<resource>.penpot` or `docs/design/<resource>.sketch` updates and shared component reuse (with graceful fallback when `agentic-design-plugin` is absent or Figma/external tools are used).
 - **Local Deployment Assessment**: `coding-plan` inspects target repositories for deployment files (Docker, Compose, scripts/deployment_local.sh, Minikube manifests) and determines local deployment needs.
 - **Artifact Approval Relay**:
   - `coding-plan` writes `plan.md` to disk without `RequestFeedback=True` and dispatches `[ARTIFACT_APPROVAL_REQUEST]`.
@@ -255,7 +255,7 @@ flowchart TD
   invoke_subagent(
       TypeName="coding-develop",
       Role=f"Software Engineer ({repo_name})",
-      Prompt=f"Implement step {step_info} in repository {repo_name} inside isolated worktree .worktrees/{slug} on branch {branch_name} (keep primary repo on main/master). Enforce component reuse and write/commit scheduled DESIGN.md, assets/, and docs/design/<resource>.penpot updates. Return DevelopReport with worktree_path and branch."
+      Prompt=f"Implement step {step_info} in repository {repo_name} inside isolated worktree .worktrees/{slug} on branch {branch_name} (keep primary repo on main/master). Enforce component reuse and write/commit scheduled DESIGN.md, assets/, and docs/design/<resource>.penpot or docs/design/<resource>.sketch updates. Return DevelopReport with worktree_path and branch."
   )
   ```
 - **Worktree Propagation**: Capture `worktree_path` and `branch` from each `DevelopReport` and pass `worktree_path` explicitly to `@coding-deploy`, `@coding-review`, and `@coding-merge`.
