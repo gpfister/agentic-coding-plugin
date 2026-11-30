@@ -667,7 +667,7 @@ def test_coding_review_offline_design_compliance_without_mcp():
     meta = parse_frontmatter(review_md)
     assert meta.get("enable_mcp_tools") in (None, False), "coding-review must NOT enable MCP tools"
     tools = meta.get("tools", [])
-    assert not any("mcp" in t.lower() or "penpot" in t.lower() for t in tools), (
+    assert not any("mcp" in t.lower() or "penpot" in t.lower() or "sketch" in t.lower() for t in tools), (
         f"coding-review must not declare MCP tools, got {tools}"
     )
 
@@ -677,6 +677,7 @@ def test_coding_review_offline_design_compliance_without_mcp():
         "DESIGN.md",
         "assets/",
         "docs/design/",
+        "docs/design/<resource>.sketch",
         "block merge",
         "Component Reuse",
         "Figma",
@@ -688,6 +689,40 @@ def test_coding_review_offline_design_compliance_without_mcp():
     review_row = [line for line in catalog_content.splitlines() if "**`@coding-review`**" in line]
     assert len(review_row) == 1, "Expected @coding-review row in agents/agent.md"
     assert "| `False` |" in review_row[0], "agents/agent.md must list @coding-review enable_mcp_tools as False"
+
+
+def test_sketch_first_class_support_across_coding_lifecycle():
+    """Verify first-class Sketch support alongside PenPot across rules, orchestrator, and all coding workers."""
+    for file_path in [
+        PLUGIN_ROOT / "rules" / "AGENTS.md",
+        PLUGIN_ROOT / "skills" / "coding-orchestrator" / "SKILL.md",
+        PLUGIN_ROOT / "agents" / "agent.md",
+        PLUGIN_ROOT / "agents" / "coding" / "agent.md",
+    ]:
+        content = file_path.read_text(encoding="utf-8")
+        assert "PenPot" in content, f"'PenPot' missing in {file_path}"
+        assert "Sketch" in content, f"'Sketch' missing in {file_path}"
+        assert "docs/design/*.sketch" in content, f"'docs/design/*.sketch' missing in {file_path}"
+        assert "docs/design/<resource>.sketch" in content, f"'docs/design/<resource>.sketch' missing in {file_path}"
+
+    clarify_content = (PLUGIN_ROOT / "agents" / "coding-clarify" / "agent.md").read_text(encoding="utf-8")
+    assert "docs/design/*.sketch" in clarify_content
+    assert "Sketch" in clarify_content
+
+    specify_content = (PLUGIN_ROOT / "agents" / "coding-specify" / "agent.md").read_text(encoding="utf-8")
+    assert "docs/design/<resource>.sketch" in specify_content
+    assert "Sketch" in specify_content
+    assert "artboard" in specify_content.lower()
+
+    plan_content = (PLUGIN_ROOT / "agents" / "coding-plan" / "agent.md").read_text(encoding="utf-8")
+    assert "docs/design/<resource>.sketch" in plan_content
+
+    develop_content = (PLUGIN_ROOT / "agents" / "coding-develop" / "agent.md").read_text(encoding="utf-8")
+    assert "docs/design/<resource>.sketch" in develop_content
+    assert "Sketch Cloud" in develop_content
+    assert "user-assisted" in develop_content.lower()
+    assert "fabricat" in develop_content.lower()
+
 
 
 

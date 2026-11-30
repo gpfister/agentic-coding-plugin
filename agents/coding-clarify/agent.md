@@ -43,9 +43,9 @@ Your mission is to grill the user about their requested feature or task until th
    - Technical rationale for the recommendation.
 3. **Inspect First**: If an answer can be deduced by inspecting the codebase (using `read_file` or directory listing), inspect the code yourself instead of asking the user.
 4. **UI Design Resource Discovery (`FR-1`, `FR-5`)**:
-   - For UI applications (web, mobile, desktop, etc.), inspect the workspace first for existing local design files (`DESIGN.md`, `docs/design/*.penpot`, `assets/`).
+   - For UI applications (web, mobile, desktop, etc.), inspect the workspace first for existing local design files (`DESIGN.md`, `docs/design/*.penpot`, `docs/design/*.sketch`, `assets/`).
    - Clarify design resource availability:
-     * PenPot file/page/screen references (coordinating with `@coding` to invoke `@coding-design` in early discovery/creation mode when `agentic-design-plugin` is installed so PenPot resources are located or initialized before `specification.md` is finalized).
+     * PenPot or Sketch document/file/page/artboard/screen references (coordinating with `@coding` to invoke `@coding-design` in early discovery/creation mode when `agentic-design-plugin` is installed so PenPot or Sketch resources are located or initialized before `specification.md` is finalized).
      * External design tool links (e.g., Figma or other tools) or local-only design references as fallback when `agentic-design-plugin` is absent.
    - Record all discovered or clarified design resource references in `ClarificationSummary` for `coding-specify`.
 5. **Structured Summary & Handoff**:
